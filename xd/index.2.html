@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power BI Dashboard - Comercial Andina S.A.C.</title>
+  <style>
+    :root {
+      --pbi-dark: #1b2a4a;
+      --pbi-header: #111827;
+      --pbi-teal: #0f766e;
+      --pbi-teal-light: #14b8a6;
+      --pbi-gold: #d97706;
+      --pbi-blue: #2563eb;
+      --pbi-bg: #eef2f6;
+      --pbi-card: #ffffff;
+      --pbi-text: #1e293b;
+      --pbi-muted: #64748b;
+      --pbi-border: #dbe2ea;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--pbi-bg);
+      color: var(--pbi-text);
+      line-height: 1.4;
+    }
+
+    /* Barra superior estilo Power BI Service */
+    .pbi-topbar {
+      background: var(--pbi-header);
+      color: #fff;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--pbi-gold);
+    }
+
+    .pbi-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pbi-logo {
+      background: var(--pbi-gold);
+      color: #111827;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .pbi-brand h1 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .pbi-brand span {
+      font-size: 12px;
+      color: #94a3b8;
+      display: block;
+    }
+
+    .pbi-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Contenedor principal */
+    .dashboard {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 16px;
+    }
+
+    /* Panel izquierdo de Segmentadores (Slicers) */
+    .slicers-panel {
+      background: var(--pbi-card);
+      border: 1px solid var(--pbi-border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      height: fit-content;
+    }
+
+    .slicer-group h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--pbi-muted);
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--pbi-border);
+      padding-bottom: 4px;
+    }
+
+    .slicer-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slicer-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--pbi-border);
+      padding: 7px 10px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      color: var(--pbi-text);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slicer-btn:hover {
+      border-color: var(--pbi-teal);
+    }
+
+    .slicer-btn.active {
+      background: var(--pbi-dark);
+      color: #fff;
+      border-color: var(--pbi-dark);
+      font-weight: 600;
+    }
+
+    .slicer-select {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--pbi-border);
+      font-size: 12.5px;
+      background: #f8fafc;
+      color: var(--pbi-text);
+    }
+
+    /* Área de Visualizaciones */
+    .canvas {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Fila 1: Tarjetas KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--pbi-card);
+      border: 1px solid var(--pbi-border);
+      border-top: 4px solid var(--pbi-teal);
+      border-radius: 8px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-card.gold { border-top-color: var(--pbi-gold); }
+    .kpi-card.blue { border-top-color: var(--pbi-blue); }
+    .kpi-card.navy { border-top-color: var(--pbi-dark); }
+
+    .kpi-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--pbi-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--pbi-dark);
+      margin: 6px 0 4px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .pill-ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .pill-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    /* Fila 2: Gráficos Principales */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--pbi-card);
+      border: 1px solid var(--pbi-border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 8px;
+    }
+
+    .card-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--pbi-dark);
+    }
+
+    .card-header span {
+      font-size: 11.5px;
+      color: var(--pbi-muted);
+    }
+
+    /* Gráfico de Barras Mensuales CSS/SVG */
+    .monthly-chart {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 215px;
+      padding-top: 24px;
+      border-bottom: 1px solid var(--pbi-border);
+    }
+
+    .month-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 175px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .bar {
+      width: 12px;
+      border-radius: 3px 3px 0 0;
+      transition: height 0.35s ease;
+      position: relative;
+    }
+
+    .bar-real {
+      background: var(--pbi-teal);
+    }
+
+    .bar-meta {
+      background: #cbd5e1;
+    }
+
+    .month-val {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--pbi-dark);
+      margin-bottom: 4px;
+    }
+
+    .month-lbl {
+      font-size: 11px;
+      color: var(--pbi-muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--pbi-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+    }
+
+    /* Gráfico Comparativo Histórico (2022 - 2026) */
+    .hist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-top: 6px;
+    }
+
+    .hist-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hist-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .hist-track {
+      width: 100%;
+      height: 16px;
+      background: #f1f5f9;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .hist-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pbi-dark), var(--pbi-blue));
+      border-radius: 4px;
+      transition: width 0.35s ease;
+    }
+
+    .hist-fill.current {
+      background: linear-gradient(90deg, var(--pbi-teal), var(--pbi-teal-light));
+    }
+
+    /* Fila 3: Desglose por Categoría y Ranking de Vendedores */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      background: #f8fafc;
+      color: var(--pbi-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--pbi-border);
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-bar-wrap {
+      width: 80px;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      display: inline-block;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .mini-bar {
+      height: 100%;
+      background: var(--pbi-teal);
+      border-radius: 999px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-row, .bottom-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra Superior estilo Power BI -->
+  <div class="pbi-topbar">
+    <div class="pbi-brand">
+      <div class="pbi-logo">POWER BI</div>
+      <div>
+        <h1>Comercial Andina S.A.C. — Tablero Ejecutivo de Gestión</h1>
+        <span>Fuente: SharePoint / Excel Estandarizado · Actualización Automática</span>
+      </div>
+    </div>
+    <div class="pbi-meta">
+      <span><i class="live-dot"></i>Modelo Conectado (2022–2026)</span>
+      <button class="btn-reset" onclick="resetFilters()">Limpiar Filtros</button>
+    </div>
+  </div>
+
+  <div class="dashboard">
+    <!-- Panel de Segmentadores (Slicers) -->
+    <aside class="slicers-panel">
+      <div class="slicer-group">
+        <h3>Año Fiscal</h3>
+        <div class="slicer-options" id="yearSlicer">
+          <button class="slicer-btn active" data-year="2026">2026 (Actual) <span>●</span></button>
+          <button class="slicer-btn" data-year="2025">2025</button>
+          <button class="slicer-btn" data-year="2024">2024</button>
+        </div>
+      </div>
+
+      <div class="slicer-group">
+        <h3>Línea de Producto</h3>
+        <div class="slicer-options" id="catSlicer">
+          <button class="slicer-btn active" data-cat="Todas">Todas las Líneas</button>
+          <button class="slicer-btn" data-cat="Bebidas">Bebidas</button>
+          <button class="slicer-btn" data-cat="Alimentos">Alimentos Envasados</button>
+          <button class="slicer-btn" data-cat="Limpieza">Productos de Limpieza</button>
+        </div>
+      </div>
+
+      <div class="slicer-group">
+        <h3>Ejecutivo Comercial</h3>
+        <select class="slicer-select" id="repSelect">
+          <option value="Todos">Todos (15 vendedores)</option>
+          <option value="Carlos Mendoza">Carlos Mendoza</option>
+          <option value="Lucía Paredes">Lucía Paredes</option>
+          <option value="Jorge Quispe">Jorge Quispe</option>
+          <option value="Ana Torres">Ana Torres</option>
+          <option value="Miguel Rojas">Miguel Rojas</option>
+        </select>
+      </div>
+
+      <div class="slicer-group">
+        <h3>Contexto del Caso</h3>
+        <p style="font-size: 11.5px; color: var(--pbi-muted);">
+          Crecimiento anual sostenido del <strong>+12%</strong>. Sustituye reportes manuales de 2 días por monitoreo en tiempo real.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Lienzo Principal del Dashboard -->
+    <main class="canvas">
+      <!-- 1. Tarjetas KPI -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">Ventas Netas Acumuladas</div>
+          <div class="kpi-value" id="kpiVentas">S/ 8,540,000</div>
+          <div class="kpi-sub">
+            <span class="pill pill-ok" id="kpiYoY">+12.1% vs año ant.</span>
+            <span style="color: var(--pbi-muted);">Soles (S/)</span>
+          </div>
+        </div>
+
+        <div class="kpi-card gold">
+          <div class="kpi-title">Margen de Contribución</div>
+          <div class="kpi-value" id="kpiMargen">24.3%</div>
+          <div class="kpi-sub">
+            <span class="pill pill-ok">Meta: 24.0%</span>
+            <span id="kpiMargenSoles" style="color: var(--pbi-muted);">S/ 2.08M</span>
+          </div>
+        </div>
+
+        <div class="kpi-card blue">
+          <div class="kpi-title">Rotación de Inventario</div>
+          <div class="kpi-value" id="kpiRotacion">5.3x</div>
+          <div class="kpi-sub">
+            <span class="pill pill-ok">Cada 68 días</span>
+            <span style="color: var(--pbi-muted);">Óptimo consumo</span>
+          </div>
+        </div>
+
+        <div class="kpi-card navy">
+          <div class="kpi-title">Cumplimiento de Meta</div>
+          <div class="kpi-value" id="kpiCumplimiento">100.5%</div>
+          <div class="kpi-sub">
+            <span class="pill pill-ok" id="kpiMetaBadge">Sobre cuota</span>
+            <span id="kpiMetaVal" style="color: var(--pbi-muted);">Meta: S/ 8.50M</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Gráficos: Ventas Mensuales + Comparativo Histórico -->
+      <section class="charts-row">
+        <div class="card">
+          <div class="card-header">
+            <h2>Ventas Mensuales vs. Presupuesto (Miles de S/)</h2>
+            <span id="chartSubtitle">Año 2026 · Todas las líneas</span>
+          </div>
+          <div class="monthly-chart" id="monthlyChart"></div>
+          <div class="legend">
+            <div class="legend-item"><span class="swatch" style="background: var(--pbi-teal);"></span> Venta Real (S/ Miles)</div>
+            <div class="legend-item"><span class="swatch" style="background: #cbd5e1;"></span> Meta Mensual (S/ Miles)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Comparativo Histórico (2022 – 2026)</h2>
+            <span>Crecimiento anual +12%</span>
+          </div>
+          <div class="hist-list" id="histChart"></div>
+        </div>
+      </section>
+
+      <!-- 3. Detalle por Categoría y Ranking Comercial -->
+      <section class="bottom-row">
+        <div class="card">
+          <div class="card-header">
+            <h2>Indicadores por Línea de Producto</h2>
+            <span>Margen y Rotación</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Categoría</th>
+                <th class="num">Ventas (S/)</th>
+                <th class="num">Margen %</th>
+                <th class="num">Rotación</th>
+              </tr>
+            </thead>
+            <tbody id="catTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Top Ejecutivos Comerciales — Cumplimiento</h2>
+            <span>Muestra representativa</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Ejecutivo</th>
+                <th class="num">Venta Real (S/)</th>
+                <th class="num">Cuota (S/)</th>
+                <th class="num">Cumplimiento</th>
+              </tr>
+            </thead>
+            <tbody id="repTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Base de datos simulada alineada al caso Comercial Andina S.A.C. (S/ 8.5M anuales, +12% crecimiento)
+    const state = {
+      year: "2026",
+      category: "Todas",
+      rep: "Todos"
+    };
+
+    const yearMultipliers = {
+      "2026": 1.00,
+      "2025": 0.893, // ~S/ 7.62M (+12% hacia 2026)
+      "2024": 0.797  // ~S/ 6.80M
+    };
+
+    const categoryBase = {
+      "Bebidas":   { ventas: 3420000, meta: 3400000, margen: 0.258, rotacion: 6.2 },
+      "Alimentos": { ventas: 3210000, meta: 3200000, margen: 0.219, rotacion: 5.1 },
+      "Limpieza":  { ventas: 1910000, meta: 1900000, margen: 0.256, rotacion: 4.5 }
+    };
+
+    const repWeights = {
+      "Todos": 1.00,
+      "Carlos Mendoza": 0.24,
+      "Lucía Paredes": 0.22,
+      "Jorge Quispe": 0.20,
+      "Ana Torres": 0.18,
+      "Miguel Rojas": 0.16
+    };
+
+    const monthlyWeights = [
+      { m: "Ene", w: 0.075 }, { m: "Feb", w: 0.077 }, { m: "Mar", w: 0.080 },
+      { m: "Abr", w: 0.079 }, { m: "May", w: 0.082 }, { m: "Jun", w: 0.084 },
+      { m: "Jul", w: 0.089 }, { m: "Ago", w: 0.083 }, { m: "Sep", w: 0.085 },
+      { m: "Oct", w: 0.086 }, { m: "Nov", w: 0.090 }, { m: "Dic", w: 0.090 }
+    ];
+
+    const historicalSeries = [
+      { year: "2022", base: 5420000, growth: "Base" },
+      { year: "2023", base: 6070000, growth: "+12.0%" },
+      { year: "2024", base: 6800000, growth: "+12.0%" },
+      { year: "2025", base: 7620000, growth: "+12.1%" },
+      { year: "2026", base: 8540000, growth: "+12.1%" }
+    ];
+
+    function formatCurrency(num) {
+      return "S/ " + Math.round(num).toLocaleString("es-PE");
+    }
+
+    function updateDashboard() {
+      const yMult = yearMultipliers[state.year];
+      const rWeight = repWeights[state.rep];
+
+      let totalVentas = 0;
+      let totalMeta = 0;
+      let totalMargenSoles = 0;
+      let avgRotacion = 0;
+
+      const cats = state.category === "Todas"
+        ? Object.keys(categoryBase)
+        : [state.category];
+
+      cats.forEach(c => {
+        const item = categoryBase[c];
+        const v = item.ventas * yMult * rWeight;
+        const m = item.meta * yMult * rWeight;
+        totalVentas += v;
+        totalMeta += m;
+        totalMargenSoles += v * item.margen;
+        avgRotacion += item.rotacion;
+      });
+
+      avgRotacion = avgRotacion / cats.length;
+      const margenPct = totalVentas > 0 ? (totalMargenSoles / totalVentas) * 100 : 0;
+      const cumpPct = totalMeta > 0 ? (totalVentas / totalMeta) * 100 : 0;
+
+      // Actualizar KPIs
+      document.getElementById("kpiVentas").textContent = formatCurrency(totalVentas);
+      document.getElementById("kpiMargen").textContent = margenPct.toFixed(1) + "%";
+      document.getElementById("kpiMargenSoles").textContent = "S/ " + (totalMargenSoles / 1000000).toFixed(2) + "M";
+      document.getElementById("kpiRotacion").textContent = avgRotacion.toFixed(1) + "x";
+      document.getElementById("kpiCumplimiento").textContent = cumpPct.toFixed(1) + "%";
+      document.getElementById("kpiMetaVal").textContent = "Meta: " + formatCurrency(totalMeta);
+
+      const badge = document.getElementById("kpiMetaBadge");
+      if (cumpPct >= 100) {
+        badge.textContent = "Sobre cuota";
+        badge.className = "pill pill-ok";
+      } else {
+        badge.textContent = "En seguimiento";
+        badge.className = "pill pill-warn";
+      }
+
+      document.getElementById("chartSubtitle").textContent =
+        `Año ${state.year} · ${state.category === "Todas" ? "Todas las líneas" : state.category} · ${state.rep}`;
+
+      // Renderizar Gráfico de Ventas Mensuales
+      const maxMonthVal = Math.max(...monthlyWeights.map(x => Math.max(totalVentas, totalMeta) * x.w));
+      const monthlyEl = document.getElementById("monthlyChart");
+      monthlyEl.innerHTML = monthlyWeights.map(item => {
+        const vMes = totalVentas * item.w;
+        const mMes = totalMeta * item.w;
+        const hReal = Math.max(12, Math.round((vMes / maxMonthVal) * 165));
+        const hMeta = Math.max(12, Math.round((mMes / maxMonthVal) * 165));
+        return `
+          <div class="month-col" title="${item.m}: Real ${formatCurrency(vMes)} | Meta ${formatCurrency(mMes)}">
+            <div class="month-val">${Math.round(vMes / 1000)}k</div>
+            <div class="bar-group">
+              <div class="bar bar-real" style="height:${hReal}px;"></div>
+              <div class="bar bar-meta" style="height:${hMeta}px;"></div>
+            </div>
+            <div class="month-lbl">${item.m}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Renderizar Comparativo Histórico
+      const catShare = state.category === "Todas"
+        ? 1
+        : categoryBase[state.category].ventas / 8540000;
+
+      const histMax = historicalSeries[historicalSeries.length - 1].base * catShare * rWeight;
+      const histEl = document.getElementById("histChart");
+      histEl.innerHTML = historicalSeries.map(h => {
+        const val = h.base * catShare * rWeight;
+        const pct = Math.round((val / histMax) * 100);
+        const isSelected = h.year === state.year;
+        return `
+          <div class="hist-row">
+            <div class="hist-top">
+              <span>${h.year} ${isSelected ? "◀ Seleccionado" : ""}</span>
+              <span>${formatCurrency(val)} <small style="color:var(--success);">(${h.growth})</small></span>
+            </div>
+            <div class="hist-track">
+              <div class="hist-fill ${isSelected ? "current" : ""}" style="width:${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Renderizar Tabla de Categorías
+      const catTbody = document.getElementById("catTableBody");
+      catTbody.innerHTML = Object.entries(categoryBase).map(([name, d]) => {
+        const v = d.ventas * yMult * rWeight;
+        const activeRow = state.category === name ? 'style="background:#eff6ff;font-weight:600;"' : "";
+        return `
+          <tr ${activeRow}>
+            <td>${name}</td>
+            <td class="num">${formatCurrency(v)}</td>
+            <td class="num">${(d.margen * 100).toFixed(1)}%</td>
+            <td class="num">${d.rotacion.toFixed(1)}x</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Renderizar Tabla de Ejecutivos Comerciales
+      const reps = ["Carlos Mendoza", "Lucía Paredes", "Jorge Quispe", "Ana Torres", "Miguel Rojas"];
+      const baseAllVentas = cats.reduce((acc, c) => acc + categoryBase[c].ventas * yMult, 0);
+      const baseAllMeta = cats.reduce((acc, c) => acc + categoryBase[c].meta * yMult, 0);
+
+      const repTbody = document.getElementById("repTableBody");
+      repTbody.innerHTML = reps.map((rName, i) => {
+        const w = repWeights[rName];
+        const perfFactor = [1.03, 1.01, 0.99, 0.98, 1.00][i];
+        const vReal = baseAllVentas * w * perfFactor;
+        const vCuota = baseAllMeta * w;
+        const cump = (vReal / vCuota) * 100;
+        const barW = Math.min(100, Math.round(cump));
+        const highlight = state.rep === rName ? 'style="background:#eff6ff;font-weight:600;"' : "";
+        return `
+          <tr ${highlight}>
+            <td>${rName}</td>
+            <td class="num">${formatCurrency(vReal)}</td>
+            <td class="num">${formatCurrency(vCuota)}</td>
+            <td class="num">
+              <span class="mini-bar-wrap"><span class="mini-bar" style="width:${barW}%;"></span></span>
+              ${cump.toFixed(1)}%
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Eventos de Segmentadores
+    document.querySelectorAll("#yearSlicer .slicer-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#yearSlicer .slicer-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.year = btn.dataset.year;
+        updateDashboard();
+      });
+    });
+
+    document.querySelectorAll("#catSlicer .slicer-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#catSlicer .slicer-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.category = btn.dataset.cat;
+        updateDashboard();
+      });
+    });
+
+    document.getElementById("repSelect").addEventListener("change", (e) => {
+      state.rep = e.target.value;
+      updateDashboard();
+    });
+
+    function resetFilters() {
+      state.year = "2026";
+      state.category = "Todas";
+      state.rep = "Todos";
+      document.querySelectorAll("#yearSlicer .slicer-btn").forEach(b => b.classList.toggle("active", b.dataset.year === "2026"));
+      document.querySelectorAll("#catSlicer .slicer-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === "Todas"));
+      document.getElementById("repSelect").value = "Todos";
+      updateDashboard();
+    }
+
+    updateDashboard();
+  </script>
+</body>
+</html>
